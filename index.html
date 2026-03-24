@@ -2,103 +2,101 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#1a1a2e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>公众号聚合阅读</title>
+  <link rel="manifest" href="manifest.json">
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: #0f0f23;
-      color: #fff;
-      min-height: 100vh;
-      padding: 20px;
-    }
-    h1 {
-      text-align: center;
-      background: linear-gradient(135deg, #00d4ff, #ff006e);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      margin-bottom: 20px;
-    }
-    .search-box {
-      margin-bottom: 20px;
-    }
-    .search-box input {
-      width: 100%;
-      padding: 14px 20px;
-      border: none;
-      border-radius: 12px;
-      background: #1a1a2e;
-      color: #fff;
-      font-size: 16px;
-    }
-    .article-card {
-      padding: 16px;
-      margin-bottom: 12px;
-      border-radius: 12px;
-      background: #1a1a2e;
-      cursor: pointer;
-    }
-    .article-card:hover {
-      background: #252542;
-    }
-    .channel-tag {
-      display: inline-block;
-      font-size: 11px;
-      padding: 4px 10px;
-      background: linear-gradient(135deg, #00d4ff, #ff006e);
-      border-radius: 20px;
-      margin-bottom: 8px;
-    }
-    .article-title {
-      font-size: 16px;
-      margin-bottom: 8px;
-    }
-    .article-date {
-      font-size: 12px;
-      color: #8892b0;
-    }
-    .new-badge {
-      float: right;
-      font-size: 10px;
-      padding: 4px 8px;
-      background: #00ff88;
-      border-radius: 4px;
-      color: #0f0f23;
-    }
+    :root { --bg-primary: #0f0f23; --bg-secondary: #1a1a2e; --accent: #00d4ff; --accent-pink: #ff006e; --text-primary: #ffffff; --text-secondary: #8892b0; --success: #00ff88; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg-primary); color: var(--text-primary); min-height: 100vh; background-image: radial-gradient(ellipse at top, #1a1a3e 0%, transparent 50%), radial-gradient(ellipse at bottom right, #2d1b4e 0%, transparent 50%); }
+    .app-container { max-width: 600px; margin: 0 auto; padding: 20px; min-height: 100vh; }
+    header { text-align: center; padding: 20px 0 30px; }
+    h1 { font-size: 24px; background: linear-gradient(135deg, var(--accent), var(--accent-pink)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 8px; }
+    .last-update { font-size: 12px; color: var(--text-secondary); }
+    .search-box { position: relative; margin-bottom: 20px; }
+    .search-box input { width: 100%; padding: 14px 20px; border: 2px solid transparent; border-radius: 12px; background: var(--bg-secondary); color: var(--text-primary); font-size: 16px; outline: none; transition: all 0.3s ease; }
+    .search-box input:focus { border-color: var(--accent); box-shadow: 0 0 20px rgba(0, 212, 255, 0.2); }
+    .stats { display: flex; gap: 10px; margin-bottom: 20px; }
+    .stat-item { flex: 1; padding: 12px; border-radius: 10px; background: var(--bg-secondary); text-align: center; }
+    .stat-value { font-size: 24px; font-weight: bold; color: var(--accent); }
+    .stat-label { font-size: 12px; color: var(--text-secondary); }
+    .stat-item.new .stat-value { color: var(--success); }
+    .article-list { display: flex; flex-direction: column; gap: 12px; }
+    .article-card { padding: 16px; border-radius: 12px; background: var(--bg-secondary); border: 1px solid rgba(255,255,255,0.05); transition: all 0.3s ease; cursor: pointer; position: relative; overflow: hidden; }
+    .article-card:hover { transform: translateY(-2px); border-color: var(--accent); box-shadow: 0 8px 30px rgba(0, 212, 255, 0.15); }
+    .article-card.read { opacity: 0.6; }
+    .article-card.read::after { content: '已读'; position: absolute; top: 10px; right: 10px; font-size: 10px; padding: 4px 8px; background: var(--text-secondary); border-radius: 4px; color: var(--bg-primary); }
+    .article-card .new-badge { position: absolute; top: 10px; right: 10px; font-size: 10px; padding: 4px 8px; background: var(--success); border-radius: 4px; color: var(--bg-primary); font-weight: bold; }
+    .article-card.read .new-badge { display: none; }
+    .channel-tag { display: inline-block; font-size: 11px; padding: 4px 10px; background: linear-gradient(135deg, var(--accent), var(--accent-pink)); border-radius: 20px; margin-bottom: 10px; color: white; font-weight: 500; }
+    .article-title { font-size: 16px; font-weight: 600; line-height: 1.4; margin-bottom: 8px; color: var(--text-primary); }
+    .article-date { font-size: 12px; color: var(--text-secondary); }
+    .refresh-btn { position: fixed; bottom: 30px; right: 30px; width: 56px; height: 56px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent-pink)); border: none; color: white; font-size: 24px; cursor: pointer; box-shadow: 0 8px 30px rgba(0, 212, 255, 0.3); transition: all 0.3s ease; }
+    .refresh-btn:hover { transform: scale(1.1); }
   </style>
 </head>
 <body>
-  <h1>📰 公众号聚合阅读</h1>
-  <div class="search-box">
-    <input type="text" id="search" placeholder="搜索文章..." onkeyup="search()">
+  <div class="app-container">
+    <header>
+      <h1>📰 公众号聚合阅读</h1>
+      <p class="last-update" id="lastUpdate">正在加载...</p>
+    </header>
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="搜索文章...">
+    </div>
+    <div class="stats">
+      <div class="stat-item">
+        <div class="stat-value" id="totalCount">0</div>
+        <div class="stat-label">全部文章</div>
+      </div>
+      <div class="stat-item new">
+        <div class="stat-value" id="newCount">0</div>
+        <div class="stat-label">24小时内</div>
+      </div>
+    </div>
+    <div class="article-list" id="articleList"></div>
   </div>
-  <div id="articles"></div>
-
+  <button class="refresh-btn" id="refreshBtn" title="刷新">↻</button>
   <script>
+    const READ_KEY = 'wechat_rss_read_articles';
     const articles = [
-      {id: 1, channel: '天津大学', title: '天津大学2024年春季学期开学通知', date: '2024-03-24', url: 'https://mp.weixin.qq.com/s/4RCXFUh9QFk5HlhnR3kAtQ'},
-      {id: 2, channel: '36氪', title: 'AI时代的创业机会与挑战', date: '2024-03-24', url: 'https://mp.weixin.qq.com/s/coF3QAz4QQSQwttnN1zKCQ'},
-      {id: 3, channel: '爱范儿', title: '苹果发布新一代MacBook Pro', date: '2024-03-23', url: 'https://mp.weixin.qq.com/s/3qWUbvo8AnWO9hL6j6VJTQ'}
+      {id: 1, channel: '天津大学', title: '天津大学2024年春季学期开学通知', url: 'https://mp.weixin.qq.com/s/4RCXFUh9QFk5HlhnR3kAtQ', date: new Date(Date.now() - 2*60*60*1000).toISOString()},
+      {id: 2, channel: '天津大学资助', title: '2024年春季学期助学金申请通知', url: 'https://mp.weixin.qq.com/s/coF3QAz4QQSQwttnN1zKCQ', date: new Date(Date.now() - 3*60*60*1000).toISOString()},
+      {id: 3, channel: '天津大学学生会', title: '学生会春季招新公告', url: 'https://mp.weixin.qq.com/s/3qWUbvo8AnWO9hL6j6VJTQ', date: new Date(Date.now() - 5*60*60*1000).toISOString()},
+      {id: 4, channel: '天津大学图书馆', title: '图书馆清明节开放时间安排', url: 'https://mp.weixin.qq.com/s/MzkFjSeUD8_SHKn18z3GfA', date: new Date(Date.now() - 8*60*60*1000).toISOString()},
+      {id: 5, channel: '天大经管青协', title: '经管学院青年志愿者协会招新啦', url: 'https://mp.weixin.qq.com/s/y8B8jsOD7W0OPlPF0RfSSQ', date: new Date(Date.now() - 12*60*60*1000).toISOString()},
+      {id: 6, channel: '北洋说', title: '北洋说｜天大校史知多少', url: 'https://mp.weixin.qq.com/s/AEuMv7R1FWibujZQqiP47g', date: new Date(Date.now() - 20*60*60*1000).toISOString()},
+      {id: 7, channel: '天津大学', title: '天大校友返校日活动预告', url: 'https://mp.weixin.qq.com/s/Y3KBezRqtKyBpY-DUxlNBw', date: new Date(Date.now() - 26*60*60*1000).toISOString()},
+      {id: 8, channel: '天津大学资助', title: '国家励志奖学金获得者名单公示', url: 'https://mp.weixin.qq.com/s/jXOhWEyoh_BBt5D9C2-QIw', date: new Date(Date.now() - 30*60*60*1000).toISOString()},
     ];
-
-    function render(list) {
-      document.getElementById('articles').innerHTML = list.map(a => `
-        <div class="article-card" onclick="window.open('${a.url}', '_blank')">
-          <span class="new-badge">24H</span>
-          <span class="channel-tag">${a.channel}</span>
-          <h3 class="article-title">${a.title}</h3>
-          <p class="article-date">${a.date}</p>
-        </div>
-      `).join('');
+    let readArticles = JSON.parse(localStorage.getItem(READ_KEY) || '[]');
+    function loadArticles() { renderArticles(); updateStats(); updateLastUpdateTime(); }
+    function renderArticles() {
+      const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+      const container = document.getElementById('articleList');
+      const filtered = articles.filter(article => article.title.toLowerCase().includes(searchTerm) || article.channel.toLowerCase().includes(searchTerm));
+      filtered.sort((a, b) => new Date(b.date) - new Date(a.date));
+      container.innerHTML = filtered.map(article => {
+        const isRead = readArticles.includes(article.id);
+        const isNew = new Date(article.date) > new Date(Date.now() - 24*60*60*1000);
+        return `<div class="article-card ${isRead ? 'read' : ''}" onclick="openArticle(${article.id}, '${article.url}')">${isNew && !isRead ? '<span class="new-badge">24H</span>' : ''}<span class="channel-tag">${article.channel}</span><h3 class="article-title">${article.title}</h3><p class="article-date">${formatDate(article.date)}</p></div>`;
+      }).join('');
     }
-
-    function search() {
-      const term = document.getElementById('search').value.toLowerCase();
-      render(articles.filter(a => a.title.toLowerCase().includes(term) || a.channel.toLowerCase().includes(term)));
+    function formatDate(dateStr) {
+      const diff = Date.now() - new Date(dateStr).getTime();
+      if (diff < 60*60*1000) return Math.floor(diff/60/1000) + '分钟前';
+      if (diff < 24*60*60*1000) return Math.floor(diff/60/60/1000) + '小时前';
+      return new Date(dateStr).toLocaleDateString('zh-CN');
     }
-
-    render(articles);
+    function updateStats() { document.getElementById('totalCount').textContent = articles.length; document.getElementById('newCount').textContent = articles.filter(a => new Date(a.date) > new Date(Date.now() - 24*60*60*1000)).length; }
+    function updateLastUpdateTime() { document.getElementById('lastUpdate').textContent = '最后更新: ' + new Date().toLocaleString('zh-CN'); }
+    function openArticle(id, url) { if (!readArticles.includes(id)) { readArticles.push(id); localStorage.setItem(READ_KEY, JSON.stringify(readArticles)); renderArticles(); } window.open(url, '_blank'); }
+    document.getElementById('searchInput').addEventListener('input', renderArticles);
+    document.getElementById('refreshBtn').addEventListener('click', loadArticles);
+    loadArticles();
   </script>
 </body>
 </html>
